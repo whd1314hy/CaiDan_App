@@ -1,0 +1,8 @@
+# 复制本文件为 local.properties 后填写真实值（local.properties 已被 .gitignore 忽略，不会提交）
+sdk.dir=C\:\\Users\\你的用户名\\AppData\\Local\\Android\\Sdk
+
+# EMQX Cloud 连接信息（在 cloud.emqx.com 控制台获取）
+mqtt.host=你的实例ID.cn-hangzhou.emqx.cloud
+mqtt.port=8883
+mqtt.username=你的用户名
+mqtt.password=你的密码
