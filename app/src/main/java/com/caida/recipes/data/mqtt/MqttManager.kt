@@ -33,7 +33,7 @@ class MqttManager(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var client: MqttAndroidClient? = null
-    private var remoteSyncListener: ((SyncMessage) -> Unit)? = null
+    private var remoteSyncListener: (suspend (SyncMessage) -> Unit)? = null
 
     private val _connected = MutableStateFlow(false)
     val connected: StateFlow<Boolean> = _connected.asStateFlow()
@@ -44,7 +44,7 @@ class MqttManager(
     private val currentTopic: String
         get() = MqttConfig.topic(Prefs.group(context))
 
-    fun setRemoteSyncListener(listener: (SyncMessage) -> Unit) {
+    fun setRemoteSyncListener(listener: suspend (SyncMessage) -> Unit) {
         remoteSyncListener = listener
     }
 
