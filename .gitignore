@@ -10,3 +10,5 @@
 .externalNativeBuild
 .cxx
 .buildtools/
+/11caidan-debug-apk.zip
+/11caidan-debug-apk/
