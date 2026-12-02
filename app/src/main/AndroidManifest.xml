@@ -14,11 +14,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Recipes">
 
-        <!-- MQTT 后台服务（由 Paho AAR 合并声明，此处显式声明便于阅读） -->
-        <service
-            android:name="org.eclipse.paho.android.service.MqttService"
-            android:exported="false" />
-
         <activity
             android:name=".ui.main.MainActivity"
             android:exported="true">

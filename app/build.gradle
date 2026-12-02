@@ -78,8 +78,7 @@ dependencies {
     // 协程
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
 
-    // MQTT (EMQX Cloud)
-    implementation 'org.eclipse.paho:org.eclipse.paho.android.service:1.1.1'
+    // MQTT (EMQX Cloud)：仅用纯 Java 客户端，避免 paho.android.service 在 Android 12+ 的崩溃
     implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5'
 
     // 图片加载

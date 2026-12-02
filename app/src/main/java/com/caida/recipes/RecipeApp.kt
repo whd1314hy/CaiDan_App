@@ -34,8 +34,12 @@ class RecipeApp : Application() {
         // 远端同步消息 → 本地落库（不二次发布，避免回环）
         mqttManager.setRemoteSyncListener(repository::onRemoteMessage)
 
-        // 启动即连接 EMQX（失败会自动重连，不影响本地使用）
-        mqttManager.connect()
+        // 启动即连接 EMQX（失败会自动重连，不影响本地使用；任何异常都不能导致启动崩溃）
+        try {
+            mqttManager.connect()
+        } catch (e: Exception) {
+            // 忽略：MQTT 不可用时仍可离线使用本地菜谱
+        }
     }
 
     companion object {

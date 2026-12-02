@@ -10,16 +10,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import org.eclipse.paho.android.service.MqttAndroidClient
 import org.eclipse.paho.client.mqttv3.IMqttActionListener
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken
 import org.eclipse.paho.client.mqttv3.IMqttToken
+import org.eclipse.paho.client.mqttv3.MqttAsyncClient
 import org.eclipse.paho.client.mqttv3.MqttCallbackExtended
 import org.eclipse.paho.client.mqttv3.MqttConnectOptions
 import org.eclipse.paho.client.mqttv3.MqttMessage
+import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence
 
 /**
- * 基于 Eclipse Paho 的 MQTT 管理器：
+ * 基于 Paho mqttv3（纯 Java 客户端，MqttAsyncClient）的 MQTT 管理器：
+ * - 不依赖 paho.android.service，避免 Android 12+ 的 PendingIntent 崩溃与 support-v4 缺失问题
  * - 连接 EMQX Cloud，自动重连
  * - 订阅同步组主题，接收远端菜谱变更
  * - 发布本地菜谱变更到同步主题
@@ -32,7 +34,7 @@ class MqttManager(
     private val gson = Gson()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private var client: MqttAndroidClient? = null
+    private var client: MqttAsyncClient? = null
     private var remoteSyncListener: (suspend (SyncMessage) -> Unit)? = null
 
     private val _connected = MutableStateFlow(false)
@@ -49,7 +51,12 @@ class MqttManager(
     }
 
     fun connect() {
-        val c = MqttAndroidClient(context, MqttConfig.serverUri(), "recipe_$deviceId")
+        val c = try {
+            MqttAsyncClient(MqttConfig.serverUri(), "recipe_$deviceId", MemoryPersistence())
+        } catch (e: Exception) {
+            _lastError.value = "创建 MQTT 客户端失败: ${e.message}"
+            return
+        }
         client = c
 
         c.setCallback(object : MqttCallbackExtended {
@@ -80,7 +87,7 @@ class MqttManager(
         }
 
         try {
-            c.connect(options, context, object : IMqttActionListener {
+            c.connect(options, null, object : IMqttActionListener {
                 override fun onSuccess(asyncActionToken: IMqttToken?) = Unit
                 override fun onFailure(asyncActionToken: IMqttToken?, exception: Throwable?) {
                     _connected.value = false
@@ -108,7 +115,7 @@ class MqttManager(
 
     private fun subscribe(topic: String) {
         try {
-            client?.subscribe(topic, 1, context, object : IMqttActionListener {
+            client?.subscribe(topic, 1, null, object : IMqttActionListener {
                 override fun onSuccess(asyncActionToken: IMqttToken?) = Unit
                 override fun onFailure(asyncActionToken: IMqttToken?, exception: Throwable?) {
                     _lastError.value = "订阅失败: ${exception?.message}"
